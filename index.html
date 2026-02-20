@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل دخول المعلم - المدرسة الذكية</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        line-height: 1.6;
+    }
+    .login-container { width: 100%; max-width: 420px; perspective: 1000px; margin-bottom: 20px; }
+    .login-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .form-group { margin-bottom: 24px; position: relative; }
+    .input-wrapper { position: relative; display: flex; flex-direction: column; }
+    .input-wrapper input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 16px 16px 8px 16px;
+        color: white;
+        font-size: 16px;
+        width: 100%;
+        outline: none;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s;
+    }
+    .input-wrapper label {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 16px;
+        pointer-events: none;
+        transition: all 0.3s;
+    }
+    .input-wrapper input:focus, .input-wrapper input:valid {
+        border-color: #06b6d4;
+        background: rgba(255, 255, 255, 0.15);
+    }
+    .input-wrapper input:focus + label, .input-wrapper input:valid + label {
+        transform: translateY(-8px) scale(0.85);
+        color: #06b6d4;
+        top: 0;
+    }
+    .btn {
+        background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 16px 24px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99, 102, 241, 0.6); }
+    .signup-link { text-align: center; margin-top: 20px; color: white; }
+    .signup-link a { color: #06b6d4; text-decoration: none; cursor: pointer; }
+    .hidden { display: none; }
+    .footer-credit {
+        color: rgba(255,255,255,0.8);
+        text-align: center;
+        margin-top: 30px;
+        font-size: 14px;
+    }
+    .footer-credit a { color: #fff; font-weight: bold; text-decoration: none; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .error-message { color: #ef4444; font-size: 12px; margin-top: 5px; display: none; }
+    .form-group.error input { border-color: #ef4444; animation: shake 0.5s; }
+    .form-group.error .error-message { display: block; }
+</style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header" style="text-align: center; margin-bottom: 30px;">
+            <h2 style="color: white; margin-bottom: 10px;">بوابة المعلم</h2>
+            <p style="color: rgba(255,255,255,0.8)">تسجيل الدخول للنظام الإداري</p>
+        </div>
+
+        <form id="loginForm" class="login-form">
+            <div class="form-group">
+                <div class="input-wrapper">
+                    <input type="text" id="loginUsername" required>
+                    <label for="loginUsername">اسم المستخدم</label>
+                </div>
+                <span class="error-message">الحقل مطلوب</span>
+            </div>
+            <div class="form-group">
+                <div class="input-wrapper">
+                    <input type="password" id="loginPassword" required>
+                    <label for="loginPassword">كلمة المرور</label>
+                </div>
+                <span class="error-message">الحقل مطلوب</span>
+            </div>
+            <button type="submit" class="btn">تسجيل الدخول</button>
+        </form>
+
+        <form id="signupForm" class="login-form hidden">
+            <div class="form-group">
+                <div class="input-wrapper">
+                    <input type="text" id="signupName" required>
+                    <label for="signupName">الاسم الثلاثي</label>
+                </div>
+                <span class="error-message">الحقل مطلوب</span>
+            </div>
+            <div class="form-group">
+                <div class="input-wrapper">
+                    <input type="text" id="signupUsername" required>
+                    <label for="signupUsername">اسم المستخدم</label>
+                </div>
+                <span class="error-message">الحقل مطلوب</span>
+            </div>
+            <div class="form-group">
+                <div class="input-wrapper">
+                    <input type="password" id="signupPassword" required>
+                    <label for="signupPassword">كلمة المرور</label>
+                </div>
+                <span class="error-message">الحقل مطلوب</span>
+            </div>
+            <button type="submit" class="btn">إنشاء حساب</button>
+        </form>
+
+        <div class="signup-link">
+            <p id="toggleText">ليس لديك حساب؟ <a id="toggleBtn">إنشاء حساب</a></p>
+        </div>
+    </div>
+</div>
+
+<div class="footer-credit">
+    تم انشاء الموقع بواسطة <a href="https://t.me/AT004" target="_blank">علي فارس عبد الحسين</a>
+</div>
+
+<script>
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const toggleText = document.getElementById('toggleText');
+    let isLoginMode = true;
+
+    toggleBtn.addEventListener('click', () => {
+        isLoginMode = !isLoginMode;
+        if(isLoginMode) {
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+            toggleText.innerHTML = 'ليس لديك حساب؟ <a id="toggleBtn">إنشاء حساب</a>';
+        } else {
+            loginForm.classList.add('hidden');
+            signupForm.classList.remove('hidden');
+            toggleText.innerHTML = 'لديك حساب بالفعل؟ <a id="toggleBtn">تسجيل الدخول</a>';
+        }
+        document.getElementById('toggleBtn').addEventListener('click', arguments.callee);
+    });
+
+    signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('signupName').value;
+        const user = document.getElementById('signupUsername').value;
+        const pass = document.getElementById('signupPassword').value;
+        if(!name || !user || !pass) return;
+        const teachers = JSON.parse(localStorage.getItem('teachers') || '[]');
+        if(teachers.find(t => t.username === user)) {
+            alert('اسم المستخدم موجود بالفعل');
+            return;
+        }
+        teachers.push({ name, username: user, password: pass });
+        localStorage.setItem('teachers', JSON.stringify(teachers));
+        alert('تم إنشاء الحساب بنجاح! يرجى تسجيل الدخول');
+        toggleBtn.click();
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = document.getElementById('loginUsername').value;
+        const pass = document.getElementById('loginPassword').value;
+        const teachers = JSON.parse(localStorage.getItem('teachers') || '[]');
+        const teacher = teachers.find(t => t.username === user && t.password === pass);
+        if(teacher) {
+            localStorage.setItem('currentTeacher', JSON.stringify(teacher));
+            window.location.href = 'teacher-dashboard.html';
+        } else {
+            alert('بيانات الدخول غير صحيحة');
+        }
+    });
+</script>
+</body>
+</html><link rel="stylesheet" href="teacher-style.css">
+<script src="teacher-script.js"></script>

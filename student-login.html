@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دخول الطالب - الامتحان</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+        background: #e0e5ec;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .login-container { width: 100%; max-width: 400px; }
+    .login-card {
+        background: #e0e5ec;
+        border-radius: 30px;
+        padding: 40px 30px;
+        box-shadow: 20px 20px 60px #bec3cf, -20px -20px 60px #ffffff;
+        text-align: center;
+    }
+    .login-header h2 { color: #3d4468; margin-bottom: 10px; }
+    .login-header p { color: #9499b7; margin-bottom: 30px; }
+    .input-group {
+        position: relative;
+        margin-bottom: 20px;
+        background: #e0e5ec;
+        border-radius: 15px;
+        box-shadow: inset 8px 8px 16px #bec3cf, inset -8px -8px 16px #ffffff;
+        padding: 5px;
+    }
+    .input-group input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        padding: 15px;
+        color: #3d4468;
+        font-size: 16px;
+        outline: none;
+        border-radius: 10px;
+    }
+    .input-group input::placeholder { color: #9499b7; }
+    .neu-button {
+        width: 100%;
+        background: #e0e5ec;
+        border: none;
+        border-radius: 15px;
+        padding: 15px;
+        color: #3d4468;
+        font-weight: bold;
+        box-shadow: 8px 8px 20px #bec3cf, -8px -8px 20px #ffffff;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: all 0.2s;
+    }
+    .neu-button:active {
+        box-shadow: inset 4px 4px 10px #bec3cf, inset -4px -4px 10px #ffffff;
+    }
+    .footer-credit {
+        margin-top: 40px;
+        color: #9499b7;
+        font-size: 13px;
+        text-align: center;
+    }
+    .footer-credit a { color: #667eea; text-decoration: none; }
+    .error { color: #ff3b5c; font-size: 12px; margin-top: 5px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h2>بوابة الطالب</h2>
+            <p>أدخل بياناتك وكود الامتحان للبدء</p>
+        </div>
+        <form id="studentAccessForm">
+            <div class="input-group">
+                <input type="text" id="sName" placeholder="الاسم الثلاثي" required>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex:1">
+                    <input type="text" id="sClass" placeholder="الصف" required>
+                </div>
+                <div class="input-group" style="flex:1">
+                    <input type="text" id="sSection" placeholder="الشعبة" required>
+                </div>
+            </div>
+            <div class="input-group">
+                <input type="text" id="sCode" placeholder="كود الامتحان الخاص بك" required>
+            </div>
+            <div id="loginError" class="error">بيانات غير صحيحة أو الكود غير فعال</div>
+            <button type="submit" class="neu-button">دخول الامتحان</button>
+        </form>
+    </div>
+</div>
+
+<div class="footer-credit">
+    تم انشاء الموقع بواسطة <a href="https://t.me/AT004" target="_blank">علي فارس عبد الحسين</a>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const predefinedExamId = urlParams.get('exam');
+
+    document.getElementById('studentAccessForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('sName').value;
+        const sClass = document.getElementById('sClass').value;
+        const section = document.getElementById('sSection').value;
+        const code = document.getElementById('sCode').value;
+        const errorDiv = document.getElementById('loginError');
+
+        const exams = JSON.parse(localStorage.getItem('exams') || '[]');
+        let foundExam = null;
+        let foundStudent = null;
+
+        for(let exam of exams) {
+            const student = exam.students.find(s => s.code === code);
+            if(student) {
+                if(student.name === name) {
+                    // التحقق من أن الطالب لم يكمل الامتحان سابقاً
+                    if(student.grade !== null && student.grade !== undefined) {
+                        errorDiv.style.display = 'block';
+                        errorDiv.textContent = 'لقد أديت هذا الامتحان سابقاً';
+                        return;
+                    }
+                    foundExam = exam;
+                    foundStudent = student;
+                    break;
+                }
+            }
+        }
+
+        if(predefinedExamId) {
+             const specificExam = exams.find(e => e.id === predefinedExamId);
+             if(specificExam) {
+                 const student = specificExam.students.find(s => s.code === code);
+                 if(student && student.name === name) {
+                     if(student.grade !== null && student.grade !== undefined) {
+                        errorDiv.style.display = 'block';
+                        errorDiv.textContent = 'لقد أديت هذا الامتحان سابقاً';
+                        return;
+                    }
+                     foundExam = specificExam;
+                     foundStudent = student;
+                 }
+             }
+        }
+
+        if(foundExam && foundStudent) {
+            localStorage.setItem('currentStudentSession', JSON.stringify({
+                examId: foundExam.id,
+                studentCode: code
+            }));
+            window.location.href = 'student-exam.html';
+        } else {
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = 'الكود أو الاسم غير صحيح';
+        }
+    });
+</script>
+</body>
+</html><link rel="stylesheet" href="student-style.css">
+<script src="student-script.js"></script>
